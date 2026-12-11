@@ -1,1 +1,26 @@
-{"usage":{},"cursor":0,"candidates":[],"observations":[],"sent":[],"health":[]}
+{
+  "usage": {
+    "2026-12": 3
+  },
+  "cursor": 3,
+  "candidates": [],
+  "observations": [],
+  "sent": [],
+  "health": [
+    {
+      "store": "amazon-sa",
+      "category": "phones",
+      "status": "failed"
+    },
+    {
+      "store": "amazon-sa",
+      "category": "electronics",
+      "status": "failed"
+    },
+    {
+      "store": "amazon-sa",
+      "category": "small-appliances",
+      "status": "failed"
+    }
+  ]
+}
