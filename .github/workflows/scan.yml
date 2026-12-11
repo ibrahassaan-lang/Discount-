@@ -40,3 +40,5 @@ jobs:
             git commit -m "Update candidate observations and request ledger"
             git push
           fi
+
+# Validate provider configuration after owner secret update.
