@@ -44,3 +44,5 @@ jobs:
 # Validate provider configuration after owner secret update.
 
 # Diagnose provider response without logging secrets.
+
+# Inspect redacted provider diagnostic.
