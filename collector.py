@@ -72,6 +72,8 @@ def main():
                 if result.get('error'):
                     message=str(result['error']).lower()
                     reason='authentication' if any(w in message for w in ('key','unauthorized','invalid')) else 'quota' if any(w in message for w in ('limit','credit','quota')) else 'provider-error'
+                    safe_message=str(result['error']).replace(token,'[redacted]')
+                    print(json.dumps({'providerReason':reason,'message':safe_message[:240]},ensure_ascii=False))
                     raise ValueError(reason)
                 count=0
                 for item in result.get('shopping_results',[]):
