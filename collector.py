@@ -66,12 +66,12 @@ def main():
             state['usage'][month]=state['usage'].get(month,0)+1
             atomic(ROOT/'data/state.json',state) # reserve before network, including failures
             spec=config['stores'][store]
-            params={'engine':'google_shopping','q':'site:'+spec['host']+' '+config['categories'][category]['query'],'gl':'sa','hl':'ar','api_key':token}
+            params={'engine':'google_shopping','q':config['categories'][category]['query'].split()[0],'gl':'sa','hl':'ar','api_key':token}
             try:
                 result=request_json('https://serpapi.com/search.json?'+urllib.parse.urlencode(params))
                 if result.get('error'):
                     message=str(result['error']).lower()
-                    reason='authentication' if any(w in message for w in ('key','unauthorized','invalid')) else 'quota' if any(w in message for w in ('limit','credit','quota')) else 'provider-error'
+                    reason='no-results' if "hasn't returned any results" in message else 'authentication' if any(w in message for w in ('key','unauthorized','invalid')) else 'quota' if any(w in message for w in ('limit','credit','quota')) else 'provider-error'
                     safe_message=str(result['error']).replace(token,'[redacted]')
                     print(json.dumps({'providerReason':reason,'message':safe_message[:240]},ensure_ascii=False))
                     raise ValueError(reason)
@@ -86,7 +86,7 @@ def main():
                     state['candidates']=[x for x in state['candidates'] if x['id']!=uid]+[record]; count+=1
                 state['health'].append({'store':store,'category':category,'status':'ok','accepted':count})
             except Exception as exc:
-                reason=('http-'+str(exc.code)) if hasattr(exc,'code') else str(exc) if isinstance(exc,ValueError) and str(exc) in ('authentication','quota','provider-error') else 'network-or-response-error'
+                reason=('http-'+str(exc.code)) if hasattr(exc,'code') else str(exc) if isinstance(exc,ValueError) and str(exc) in ('authentication','quota','provider-error','no-results') else 'network-or-response-error'
                 state['health'].append({'store':store,'category':category,'status':'failed','reason':reason})
             atomic(ROOT/'data/state.json',state)
     publish(state)
