@@ -1,26 +1,26 @@
 {
   "usage": {
-    "2026-12": 6
+    "2026-12": 9
   },
-  "cursor": 6,
+  "cursor": 9,
   "candidates": [],
   "observations": [],
   "sent": [],
   "health": [
     {
-      "store": "noon-sa",
+      "store": "amazon-sa",
       "category": "phones",
       "status": "failed",
       "reason": "provider-error"
     },
     {
-      "store": "noon-sa",
+      "store": "amazon-sa",
       "category": "electronics",
       "status": "failed",
       "reason": "provider-error"
     },
     {
-      "store": "noon-sa",
+      "store": "amazon-sa",
       "category": "small-appliances",
       "status": "failed",
       "reason": "provider-error"
