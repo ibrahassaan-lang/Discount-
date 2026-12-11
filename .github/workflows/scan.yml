@@ -22,7 +22,7 @@ jobs:
       - run: python -m unittest discover -s tests
       - name: Collect candidates only
         env:
-          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY || secrets.SPRPAPI_KEY }}
         run: |
           if [ -n "$SERPAPI_KEY" ]; then
             python collector.py --live
