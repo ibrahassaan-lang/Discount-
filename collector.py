@@ -69,7 +69,10 @@ def main():
             params={'engine':'google_shopping','q':'site:'+spec['host']+' '+config['categories'][category]['query'],'gl':'sa','hl':'ar','api_key':token}
             try:
                 result=request_json('https://serpapi.com/search.json?'+urllib.parse.urlencode(params))
-                if result.get('error'): raise ValueError('Provider returned error')
+                if result.get('error'):
+                    message=str(result['error']).lower()
+                    reason='authentication' if any(w in message for w in ('key','unauthorized','invalid')) else 'quota' if any(w in message for w in ('limit','credit','quota')) else 'provider-error'
+                    raise ValueError(reason)
                 count=0
                 for item in result.get('shopping_results',[]):
                     url=item.get('product_link') or item.get('link'); price=item.get('extracted_price')
@@ -80,8 +83,9 @@ def main():
                     record={'id':uid,'title':item.get('title') or 'منتج بلا عنوان','store':store,'category':category,'url':url,'price':price,'currency':'SAR','checkedAt':now().isoformat(),'sourceType':'search-index','reason':'سعر في نتائج البحث، لم يُتحقق من صفحة المتجر','expiresAt':None,'delivery':'unknown'}
                     state['candidates']=[x for x in state['candidates'] if x['id']!=uid]+[record]; count+=1
                 state['health'].append({'store':store,'category':category,'status':'ok','accepted':count})
-            except Exception:
-                state['health'].append({'store':store,'category':category,'status':'failed'})
+            except Exception as exc:
+                reason=('http-'+str(exc.code)) if hasattr(exc,'code') else str(exc) if isinstance(exc,ValueError) and str(exc) in ('authentication','quota','provider-error') else 'network-or-response-error'
+                state['health'].append({'store':store,'category':category,'status':'failed','reason':reason})
             atomic(ROOT/'data/state.json',state)
     publish(state)
     verified=deals(state['observations'])
